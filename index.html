@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Losování otázek – Pedagogika &amp; Didaktika</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --ink: #1c2033;
+    --muted: #6b7189;
+    --line: #e6e8f0;
+    --ped: #5b5bd6;
+    --ped-soft: #ecebff;
+    --did: #0f9f8f;
+    --did-soft: #e1f6f3;
+    --warn: #d9480f;
+    --radius: 22px;
+    --shadow: 0 1px 2px rgba(20, 24, 50, .04), 0 8px 28px rgba(20, 24, 50, .07);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background:
+      radial-gradient(900px 500px at 0% -10%, #e9e8ff 0%, transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, #dff5f1 0%, transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: calc(20px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  header { text-align: center; margin-bottom: 18px; }
+  header h1 {
+    font-size: clamp(1.35rem, 5vw, 2rem);
+    letter-spacing: -.02em;
+    margin: 0 0 4px;
+  }
+  header p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+  .student {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin: 14px auto 0; padding: 8px 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    width: fit-content; box-shadow: var(--shadow); font-size: .92rem;
+  }
+  .student {
+    flex-wrap: wrap; border-radius: 18px; padding: 10px 12px;
+    width: 100%; max-width: 520px;
+  }
+  .student label { font-weight: 600; color: var(--muted); font-size: .85rem; }
+  .student input {
+    flex: 1 1 180px; min-width: 0;
+    font: inherit; font-size: 1rem; font-weight: 600; color: var(--ink);
+    padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: #f8f9fc; outline: none;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .student input:focus { border-color: var(--ped); background: #fff; box-shadow: 0 0 0 4px var(--ped-soft); }
+  .student input.need { border-color: #f0a37a; background: #fff8f4; }
+  .student .pills { display: inline-flex; gap: 6px; }
+  .hint { text-align: center; font-size: .82rem; color: var(--warn); min-height: 1.2em; margin-top: 6px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill.ped { background: var(--ped-soft); color: var(--ped); }
+  .pill.did { background: var(--did-soft); color: var(--did); }
+  .pill.empty { background: #f1f2f6; color: #a2a7bb; }
+
+  .wheels {
+    display: grid; gap: 18px; margin-top: 20px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 820px) {
+    .wheels { grid-template-columns: 1fr 1fr; gap: 24px; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 16px 20px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .card h2 {
+    margin: 0; font-size: 1.15rem; letter-spacing: -.01em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2::before {
+    content: ""; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .card .sub { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+
+  .wheel-box {
+    position: relative;
+    width: min(84vw, 380px);
+    aspect-ratio: 1;
+    margin: 16px 0 14px;
+  }
+  .wheel-box svg.wheel {
+    width: 100%; height: 100%; display: block;
+    transform: rotate(0deg);
+    filter: drop-shadow(0 10px 22px rgba(20, 24, 50, .12));
+  }
+  .pointer {
+    position: absolute; left: 50%; top: -6px; transform: translateX(-50%);
+    width: 34px; height: 40px; z-index: 2;
+    filter: drop-shadow(0 3px 4px rgba(20, 24, 50, .25));
+  }
+  .hub {
+    position: absolute; inset: 0; margin: auto;
+    width: 26%; aspect-ratio: 1; border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 6px rgba(255,255,255,.6), 0 4px 14px rgba(20,24,50,.16);
+    display: grid; place-items: center; z-index: 1;
+    font-weight: 800; font-size: clamp(1.4rem, 8vw, 2.2rem);
+    color: var(--accent); font-variant-numeric: tabular-nums;
+    transition: transform .3s ease;
+  }
+  .hub.pop { animation: pop .55s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+  .hub small { display: block; font-size: .7rem; font-weight: 600; color: var(--muted); text-align: center; line-height: 1.1; }
+
+  .spin-btn {
+    appearance: none; border: 0; cursor: pointer;
+    width: 100%; max-width: 380px;
+    padding: 15px 20px; border-radius: 16px;
+    font: inherit; font-size: 1.05rem; font-weight: 700; letter-spacing: .01em;
+    color: #fff; background: var(--accent);
+    box-shadow: 0 8px 20px -6px var(--accent);
+    transition: transform .12s ease, filter .2s ease, opacity .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .spin-btn:active { transform: scale(.98); }
+  .spin-btn:hover { filter: brightness(1.06); }
+  .spin-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+  .result {
+    min-height: 1.6em; margin-top: 10px; font-weight: 600; text-align: center;
+    color: var(--ink);
+  }
+  .result .note { display: block; font-weight: 500; font-size: .82rem; color: var(--warn); }
+
+  .chips {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    width: 100%; max-width: 380px; margin-top: 16px;
+  }
+  .chip {
+    position: relative;
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 7px 0 9px; text-align: center;
+    font-weight: 700; font-variant-numeric: tabular-nums; font-size: .95rem;
+    background: #fff;
+  }
+  .chip .dots { display: flex; gap: 4px; justify-content: center; margin-top: 4px; }
+  .chip .dots i { width: 6px; height: 6px; border-radius: 50%; background: #e3e5ee; }
+  .chip .dots i.on { background: var(--accent); }
+  .chip.full { background: #f4f5f9; color: #b3b7c8; text-decoration: line-through; }
+  .chip.full .dots i.on { background: #c3c7d6; }
+  .legend { font-size: .78rem; color: var(--muted); margin-top: 8px; text-align: center; }
+
+  .bottom { margin-top: 22px; display: grid; gap: 18px; }
+  .history h3 { margin: 0 0 10px; font-size: 1rem; }
+  .history ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; }
+  .history li {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 8px 10px; border-radius: 12px; background: #f8f9fc; font-size: .9rem;
+  }
+  .history li .n { font-weight: 700; min-width: 5.5em; flex: 1 1 100%; }
+  .history li .idx { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (min-width: 560px) { .history li .n { flex: 0 1 auto; min-width: 12em; } }
+  .history li .t { margin-left: auto; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .history .mini {
+    appearance: none; font: inherit; font-size: .78rem; font-weight: 600;
+    padding: 5px 10px; border-radius: 10px; cursor: pointer;
+    background: #fff; color: #c92a2a; border: 1px solid var(--line);
+  }
+  .history .mini:hover { background: #fff1f1; border-color: #f3c4c4; }
+  .history .mini:disabled { opacity: .45; cursor: not-allowed; }
+  .history .empty-msg { color: var(--muted); font-size: .9rem; }
+  .history { align-items: stretch; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .ghost {
+    appearance: none; font: inherit; font-size: .9rem; font-weight: 600;
+    padding: 10px 16px; border-radius: 12px; cursor: pointer;
+    background: #fff; color: var(--ink); border: 1px solid var(--line);
+  }
+  .ghost:hover { background: #f4f5fa; }
+  .ghost.danger { color: #c92a2a; }
+  .ghost:disabled { opacity: .45; cursor: not-allowed; }
+  .modal {
+    position: fixed; inset: 0; z-index: 50;
+    display: grid; place-items: center; padding: 20px;
+    background: rgba(28, 32, 51, .35);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    animation: fade .15s ease;
+  }
+  .modal[hidden] { display: none; }
+  .modal-card {
+    width: 100%; max-width: 400px;
+    background: #fff; border-radius: 20px; padding: 20px;
+    box-shadow: 0 20px 60px rgba(20, 24, 50, .25);
+    animation: rise .18s ease;
+  }
+  .modal-card h3 { margin: 0 0 8px; font-size: 1.1rem; }
+  .modal-card p { margin: 0 0 18px; color: var(--muted); line-height: 1.45; white-space: pre-line; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-actions .ghost { flex: 1; }
+  .danger-fill { background: #e03131; color: #fff; border-color: #e03131; }
+  .danger-fill:hover { background: #c92a2a; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 18px; }
+
+  #ped { --accent: var(--ped); }
+  #did { --accent: var(--did); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hub.pop { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Losování zkouškových otázek</h1>
+    <p>Každá otázka může padnout nejvýše 2× za den.</p>
+    <div class="student">
+      <label for="studentName">Student</label>
+      <input id="studentName" type="text" placeholder="Příjmení Jméno" autocomplete="off"
+             autocapitalize="words" spellcheck="false" enterkeyhint="done">
+      <span class="pills" aria-live="polite">
+        <span id="curPed" class="pill empty">P –</span>
+        <span id="curDid" class="pill empty">D –</span>
+      </span>
+    </div>
+    <div class="hint" id="nameHint"></div>
+  </header>
+
+  <main class="wheels">
+    <section class="card" id="ped" data-key="ped">
+      <h2>Obecná pedagogika</h2>
+      <div class="sub" data-role="remaining"></div>
+      <div class="wheel-box">
+        <svg class="pointer" viewBox="0 0 34 40" aria-hidden="true">
+          <path d="M17 38 L3 8 A15 15 0 0 1 31 8 Z" fill="#1c2033"/>
+          <circle cx="17" cy="12" r="5" fill="#fff"/>
+        </svg>
+        <svg class="wheel" viewBox="-100 -100 200 200" role="img" aria-label="Kolo štěstí – Obecná pedagogika"></svg>
+        <div class="hub" data-role="hub">?</div>
+      </div>
+      <button class="spin-btn" data-role="spin">Zatočit</button>
+      <div class="result" data-role="result" aria-live="polite"></div>
+      <div class="chips" data-role="chips"></div>
+      <div class="legend">Tečky = kolikrát už otázka padla (max. 2)</div>
+    </section>
+
+    <section class="card" id="did" data-key="did">
+      <h2>Obecná didaktika</h2>
+      <div class="sub" data-role="remaining"></div>
+      <div class="wheel-box">
+        <svg class="pointer" viewBox="0 0 34 40" aria-hidden="true">
+          <path d="M17 38 L3 8 A15 15 0 0 1 31 8 Z" fill="#1c2033"/>
+          <circle cx="17" cy="12" r="5" fill="#fff"/>
+        </svg>
+        <svg class="wheel" viewBox="-100 -100 200 200" role="img" aria-label="Kolo štěstí – Obecná didaktika"></svg>
+        <div class="hub" data-role="hub">?</div>
+      </div>
+      <button class="spin-btn" data-role="spin">Zatočit</button>
+      <div class="result" data-role="result" aria-live="polite"></div>
+      <div class="chips" data-role="chips"></div>
+      <div class="legend">Tečky = kolikrát už otázka padla (max. 2)</div>
+    </section>
+  </main>
+
+  <div class="bottom">
+    <section class="card history">
+      <h3>Dnešní losování</h3>
+      <ol id="history"></ol>
+    </section>
+    <div class="actions">
+      <button class="ghost" id="undoBtn">↶ Vrátit poslední tah</button>
+      <button class="ghost danger" id="resetBtn">⟲ Vynulovat vše</button>
+    </div>
+  </div>
+  <footer id="footer"></footer>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button class="ghost" id="modalCancel">Zrušit</button>
+      <button class="ghost danger-fill" id="modalOk">Potvrdit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const N = 15;
+  const MAX = 2;
+  const STORE = "zkouska-kola-v1";
+  const SPIN_MS = 4800;
+
+  const PALETTES = {
+    ped: ["#5b5bd6", "#7c7cf0", "#9d8cf5", "#6e8cf7", "#8a7fe8"],
+    did: ["#0f9f8f", "#25b8a0", "#3cc5b4", "#1aa6b8", "#46c39a"],
+  };
+
+  const todayStr = () => new Date().toLocaleDateString("cs-CZ");
+
+  // ---------- state ----------
+  function freshState() {
+    return {
+      date: todayStr(),
+      counts: { ped: Array(N + 1).fill(0), did: Array(N + 1).fill(0) },
+      students: [],               // [{ped: n|null, did: n|null, t: "HH:MM"}]
+      log: [],                    // [{key, q, student}] for undo
+    };
+  }
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE));
+      if (s && s.date === todayStr()) return s;
+    } catch (e) {}
+    return freshState();
+  }
+  let state = load();
+  const save = () => localStorage.setItem(STORE, JSON.stringify(state));
+  save();
+
+  const available = key => {
+    const out = [];
+    for (let q = 1; q <= N; q++) if (state.counts[key][q] < MAX) out.push(q);
+    return out;
+  };
+
+  function randInt(max) {           // 0..max-1, uniform
+    const a = new Uint32Array(1);
+    const limit = Math.floor(0x100000000 / max) * max;
+    do crypto.getRandomValues(a); while (a[0] >= limit);
+    return a[0] % max;
+  }
+
+  function currentStudent() {
+    const last = state.students[state.students.length - 1];
+    if (!last || (last.ped !== null && last.did !== null)) return null;
+    return last;
+  }
+
+  // ---------- wheel rendering ----------
+  const wheels = {};
+  ["ped", "did"].forEach(key => {
+    const root = document.getElementById(key);
+    wheels[key] = {
+      key, root,
+      svg: root.querySelector("svg.wheel"),
+      hub: root.querySelector('[data-role="hub"]'),
+      btn: root.querySelector('[data-role="spin"]'),
+      result: root.querySelector('[data-role="result"]'),
+      chips: root.querySelector('[data-role="chips"]'),
+      remaining: root.querySelector('[data-role="remaining"]'),
+      rotation: 0,
+      segments: [],
+      spinning: false,
+    };
+  });
+
+  const polar = (r, deg) => {
+    const a = (deg - 90) * Math.PI / 180;
+    return [r * Math.cos(a), r * Math.sin(a)];
+  };
+
+  function drawWheel(w) {
+    const key = w.key;
+    const segs = available(key);
+    w.segments = segs;
+    w.rotation = 0;
+    w.svg.style.transition = "none";
+    w.svg.style.transform = "rotate(0deg)";
+
+    const R = 96;
+    let html = `<circle r="99" fill="#fff"/><circle r="98" fill="none" stroke="#e6e8f0" stroke-width="2"/>`;
+    if (segs.length === 0) {
+      html += `<circle r="${R}" fill="#f1f2f6"/>
+               <text y="58" text-anchor="middle" font-size="9" fill="#8a90a6" font-weight="600">Vše vylosováno</text>`;
+      w.svg.innerHTML = html;
+      return;
+    }
+    const step = 360 / segs.length;
+    const pal = PALETTES[key];
+    segs.forEach((q, i) => {
+      const a0 = i * step, a1 = (i + 1) * step;
+      let color = pal[i % pal.length];
+      if (segs.length % pal.length === 1 && i === segs.length - 1 && segs.length > 1) color = pal[2]; // avoid same neighbours
+      if (segs.length === 1) {
+        html += `<circle r="${R}" fill="${color}"/>`;
+      } else {
+        const [x0, y0] = polar(R, a0), [x1, y1] = polar(R, a1);
+        const large = step > 180 ? 1 : 0;
+        html += `<path d="M0 0 L${x0.toFixed(3)} ${y0.toFixed(3)} A${R} ${R} 0 ${large} 1 ${x1.toFixed(3)} ${y1.toFixed(3)} Z"
+                  fill="${color}" stroke="#fff" stroke-width="1.2"/>`;
+      }
+      const mid = a0 + step / 2;
+      const [tx, ty] = polar(R * 0.74, mid);
+      const fs = segs.length > 10 ? 11 : segs.length > 5 ? 13 : 15;
+      html += `<text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" transform="rotate(${mid.toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)})"
+                text-anchor="middle" dominant-baseline="central" fill="#fff"
+                font-size="${fs}" font-weight="800" font-family="inherit">${q}</text>`;
+      if (state.counts[key][q] === 1) {
+        const [dx, dy] = polar(R * 0.9, mid);
+        html += `<circle cx="${dx.toFixed(2)}" cy="${dy.toFixed(2)}" r="2.2" fill="#fff" opacity=".9"/>`;
+      }
+    });
+    w.svg.innerHTML = html;
+  }
+
+  function renderChips(w) {
+    const c = state.counts[w.key];
+    let html = "";
+    for (let q = 1; q <= N; q++) {
+      const n = c[q];
+      html += `<div class="chip ${n >= MAX ? "full" : ""}" title="Otázka ${q}: ${n}× vylosována">
+                 ${q}<div class="dots"><i class="${n >= 1 ? "on" : ""}"></i><i class="${n >= 2 ? "on" : ""}"></i></div>
+               </div>`;
+    }
+    w.chips.innerHTML = html;
+    const left = available(w.key).length;
+    w.remaining.textContent = left === 0
+      ? "Všechny otázky jsou vyčerpány"
+      : `Na kole zbývá ${left} z ${N} otázek`;
+  }
+
+  const nameInput = document.getElementById("studentName");
+  const pendingName = () => {
+    const cur = currentStudent();
+    return ((cur ? cur.name : state.draft) || "").trim();
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function renderHeader() {
+    const cur = currentStudent();
+    const nameVal = cur ? (cur.name || "") : (state.draft || "");
+    if (document.activeElement !== nameInput && nameInput.value !== nameVal) nameInput.value = nameVal;
+    const noName = !pendingName();
+    nameInput.classList.toggle("need", noName);
+    document.getElementById("nameHint").textContent = noName ? "Před losováním zapište příjmení a jméno studenta." : "";
+    const p = document.getElementById("curPed"), d = document.getElementById("curDid");
+    const pv = cur && cur.ped !== null ? cur.ped : null;
+    const dv = cur && cur.did !== null ? cur.did : null;
+    p.className = "pill " + (pv ? "ped" : "empty"); p.textContent = "P " + (pv ?? "–");
+    d.className = "pill " + (dv ? "did" : "empty"); d.textContent = "D " + (dv ?? "–");
+
+    Object.values(wheels).forEach(w => {
+      const left = available(w.key).length;
+      const already = cur && cur[w.key] !== null;
+      w.btn.disabled = w.spinning || left === 0 || already || anySpinning() || noName;
+      w.btn.textContent = left === 0 ? "Kolo je prázdné"
+        : already ? "Nejdřív zatočte druhým kolem"
+        : noName ? "Nejdřív zadejte jméno"
+        : "Zatočit";
+      if (!w.spinning && !w.hub.dataset.locked) {
+        w.hub.innerHTML = already ? cur[w.key] : "?";
+      }
+    });
+    document.getElementById("undoBtn").disabled = state.log.length === 0 || anySpinning();
+  }
+
+  function renderHistory() {
+    const ol = document.getElementById("history");
+    if (!state.students.length) {
+      ol.innerHTML = `<li class="empty-msg" style="background:none;padding:0">Zatím nikdo nelosoval.</li>`;
+      return;
+    }
+    ol.innerHTML = state.students.map((s, i) => `
+      <li><span class="n"><span class="idx">${i + 1}.</span> ${s.name ? esc(s.name) : "Student " + (i + 1)}</span>
+        <span class="pill ${s.ped ? "ped" : "empty"}">Pedagogika ${s.ped ?? "–"}</span>
+        <span class="pill ${s.did ? "did" : "empty"}">Didaktika ${s.did ?? "–"}</span>
+        <span class="t">${s.t}</span>
+        <button class="mini" data-reset="${i}" title="Vrátit otázky tohoto studenta zpět do kol">Vynulovat otázky</button></li>`).reverse().join("");
+  }
+
+  const anySpinning = () => Object.values(wheels).some(w => w.spinning);
+
+  function renderAll(redrawWheels = true) {
+    Object.values(wheels).forEach(w => {
+      if (redrawWheels) drawWheel(w);
+      renderChips(w);
+    });
+    renderHeader();
+    renderHistory();
+    document.getElementById("footer").textContent = `Datum: ${state.date} · stav se ukládá v tomto prohlížeči`;
+  }
+
+  // ---------- spinning ----------
+  function spin(w) {
+    if (w.spinning) return;
+    if (!pendingName()) { nameInput.focus(); return; }
+    if (w.segments.join() !== available(w.key).join()) drawWheel(w); // never spin a stale wheel
+    const segs = w.segments;
+    if (!segs.length) return;
+
+    const idx = randInt(segs.length);
+    const q = segs[idx];
+    const step = 360 / segs.length;
+    const center = idx * step + step / 2;
+    const jitter = (Math.random() - 0.5) * step * 0.7;
+    const target = -(center + jitter);              // pointer at top (0°)
+    const curMod = ((w.rotation % 360) + 360) % 360;
+    let delta = ((target - curMod) % 360 + 360) % 360;
+    const extraTurns = 5 + randInt(3);
+    const newRot = w.rotation + extraTurns * 360 + delta;
+
+    w.spinning = true;
+    w.result.innerHTML = "";
+    w.hub.innerHTML = "…";
+    renderHeader();
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ms = reduce ? 300 : SPIN_MS;
+    // force reflow so transition applies
+    void w.svg.getBoundingClientRect();
+    w.svg.style.transition = `transform ${ms}ms cubic-bezier(.12,.72,.08,1)`;
+    w.svg.style.transform = `rotate(${newRot}deg)`;
+    w.rotation = newRot;
+
+    setTimeout(() => finish(w, q), ms + 80);
+  }
+
+  function finish(w, q) {
+    // record
+    let cur = currentStudent();
+    if (!cur) {
+      cur = { name: (state.draft || "").trim(), ped: null, did: null, t: new Date().toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" }) };
+      state.students.push(cur);
+      state.draft = "";
+    }
+    cur[w.key] = q;
+    state.counts[w.key][q]++;
+    state.log.push({ key: w.key, q, student: state.students.length - 1 });
+    save();
+
+    w.spinning = false;
+    w.hub.innerHTML = q;
+    w.hub.classList.remove("pop"); void w.hub.offsetWidth; w.hub.classList.add("pop");
+
+    const usedUp = state.counts[w.key][q] >= MAX;
+    w.result.innerHTML = `Vylosována otázka č. ${q}` +
+      (usedUp ? `<span class="note">Padla podruhé – z kola mizí.</span>` : "");
+
+    // keep showing result: if composition changed, redraw only after a short pause
+    renderChips(w);
+    renderHistory();
+    w.hub.dataset.locked = "1";
+    renderHeader();
+    if (usedUp) {
+      setTimeout(() => { drawWheel(w); }, 1600);
+    } else {
+      drawWheelKeepRotation(w);
+    }
+    // when student is complete, reset hubs after a moment for next student
+    const done = state.students[state.students.length - 1];
+    if (done.ped !== null && done.did !== null) {
+      setTimeout(() => {
+        Object.values(wheels).forEach(x => { delete x.hub.dataset.locked; });
+        renderHeader();
+      }, 4000);
+    }
+  }
+
+  // repaint markers (dot for 1× drawn) without moving the wheel
+  function drawWheelKeepRotation(w) {
+    const rot = w.rotation;
+    drawWheel(w);
+    w.rotation = rot;
+    w.svg.style.transform = `rotate(${rot}deg)`;
+  }
+
+  Object.values(wheels).forEach(w => w.btn.addEventListener("click", () => spin(w)));
+
+  nameInput.addEventListener("input", () => {
+    const v = nameInput.value;
+    const cur = currentStudent();
+    if (cur) { cur.name = v.trim(); renderHistory(); }
+    else state.draft = v;
+    save();
+    renderHeader();
+  });
+  nameInput.addEventListener("keydown", e => { if (e.key === "Enter") nameInput.blur(); });
+  nameInput.addEventListener("blur", () => renderHeader());
+
+  // ---------- in-page confirm (native confirm() can be blocked) ----------
+  const modal = document.getElementById("modal");
+  const modalOk = document.getElementById("modalOk");
+  const modalCancel = document.getElementById("modalCancel");
+  let modalResolve = null;
+  function ask(title, text, okLabel = "Potvrdit") {
+    if (modalResolve) modalResolve(false);
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalText").textContent = text;
+    modalOk.textContent = okLabel;
+    modal.hidden = false;
+    modalCancel.focus();
+    return new Promise(res => { modalResolve = res; });
+  }
+  function closeModal(result) {
+    modal.hidden = true;
+    const r = modalResolve; modalResolve = null;
+    if (r) r(result);
+  }
+  modalOk.addEventListener("click", () => closeModal(true));
+  modalCancel.addEventListener("click", () => closeModal(false));
+  modal.addEventListener("click", e => { if (e.target === modal) closeModal(false); });
+  document.addEventListener("keydown", e => { if (!modal.hidden && e.key === "Escape") closeModal(false); });
+
+  // ---------- undo / reset ----------
+  document.getElementById("undoBtn").addEventListener("click", async () => {
+    const last = state.log[state.log.length - 1];
+    if (!last) return;
+    const ok = await ask("Vrátit poslední tah?",
+      `${last.key === "ped" ? "Pedagogika" : "Didaktika"} – otázka ${last.q} se vrátí do kola.`, "Vrátit tah");
+    if (!ok || anySpinning() || state.log[state.log.length - 1] !== last) return;
+    state.log.pop();
+    state.counts[last.key][last.q]--;
+    const s = state.students[last.student];
+    s[last.key] = null;
+    if (s.ped === null && s.did === null) {
+      state.students.splice(last.student, 1);
+      state.draft = s.name || "";
+    }
+    save();
+    Object.values(wheels).forEach(w => { delete w.hub.dataset.locked; w.result.innerHTML = ""; });
+    renderAll();
+  });
+
+  document.getElementById("history").addEventListener("click", async e => {
+    const b = e.target.closest("[data-reset]");
+    if (!b || anySpinning()) return;
+    const s = state.students[+b.dataset.reset];
+    if (!s) return;
+    const label = s.name || `Student ${+b.dataset.reset + 1}`;
+    const qs = [s.ped !== null ? `Pedagogika ${s.ped}` : null, s.did !== null ? `Didaktika ${s.did}` : null].filter(Boolean).join(", ");
+    const ok = await ask(`Vynulovat otázky – ${label}?`,
+      `${qs}\nOtázky se vrátí do kol a student zmizí ze seznamu.`, "Vynulovat");
+    const i = state.students.indexOf(s);       // index may have shifted meanwhile
+    if (!ok || i < 0 || anySpinning()) return;
+
+    if (s.ped !== null) state.counts.ped[s.ped]--;
+    if (s.did !== null) state.counts.did[s.did]--;
+    state.students.splice(i, 1);
+    state.log = state.log
+      .filter(l => l.student !== i)
+      .map(l => (l.student > i ? { ...l, student: l.student - 1 } : l));
+    // let the same student draw again straight away, unless someone else is mid-draw
+    if (!currentStudent() && !(state.draft || "").trim()) state.draft = s.name || "";
+    save();
+    Object.values(wheels).forEach(w => { delete w.hub.dataset.locked; w.result.innerHTML = ""; });
+    renderAll();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", async () => {
+    if (anySpinning()) return;
+    const ok = await ask("Vynulovat vše?",
+      "Všechny otázky se vrátí do kol a celá historie losování se smaže.", "Vynulovat vše");
+    if (!ok || anySpinning()) return;
+    state = freshState();
+    save();
+    Object.values(wheels).forEach(w => { delete w.hub.dataset.locked; w.result.innerHTML = ""; });
+    renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
